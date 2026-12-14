@@ -1,10 +1,14 @@
 import type {
+  AnalysisJob,
+  AnalysisStartInput,
+  AnalysisStatus,
   AnnotationCreateInput,
   AnnotationEntity,
   ClipCreateInput,
   ClipEntity,
   ClipUpdateInput,
   CreateCustomTagInput,
+  MatchContext,
   MatchEntity,
   OpponentCreateInput,
   OpponentEntity,
@@ -17,6 +21,19 @@ import type {
   TeamEntity,
   UpdateTagGuideInput,
 } from "@playbook/business-logic";
+
+/** Analysis as the renderer sees it: what is on disk plus what the main process is doing. */
+export type AnalysisState = AnalysisStatus & {
+  /** Full path of the job folder, to paste into another agent. */
+  folder: string | null;
+  partsPrepared: number;
+  /** Why the last preparation failed. Reported once. */
+  error: string | null;
+};
+
+export type OpenAgentResult =
+  | { opened: true }
+  | { opened: false; reason: "not-set-up" | "network-path" };
 
 type CreateMatchPayload = {
   platform: string;
@@ -102,6 +119,20 @@ export interface PlaybookApi {
   team: {
     get(platform: string): Promise<TeamEntity | null>;
     save(platform: string, team: TeamEntity): Promise<TeamEntity>;
+  };
+  analysis: {
+    start(ctx: MatchContext, input: AnalysisStartInput): Promise<AnalysisJob>;
+    cancel(ctx: MatchContext, jobId: string): Promise<void>;
+    status(ctx: MatchContext): Promise<AnalysisState>;
+    openClaudeCode(ctx: MatchContext, jobId: string): Promise<OpenAgentResult>;
+    showFolder(ctx: MatchContext, jobId: string): Promise<void>;
+    retryPart(ctx: MatchContext, jobId: string, part: number): Promise<void>;
+    finish(ctx: MatchContext, jobId: string): Promise<void>;
+  };
+  suggestions: {
+    accept(ctx: MatchContext, id: string): Promise<{ clipId: string }>;
+    dismiss(ctx: MatchContext, id: string): Promise<void>;
+    restore(ctx: MatchContext, id: string): Promise<void>;
   };
   sports: {
     getPlatformSport(platform: string): Promise<Sport | null>;

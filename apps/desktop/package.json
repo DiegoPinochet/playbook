@@ -9,6 +9,7 @@
     "build": "electron-vite build",
     "lint": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "typecheck": "pnpm lint",
+    "test": "vitest run --config vitest.config.ts",
     "dist": "pnpm run dist:mac",
     "dist:mac": "electron-vite build && electron-builder --mac --arm64",
     "dist:win": "electron-vite build && electron-builder --win --x64",
@@ -58,6 +59,7 @@
     "png-to-ico": "^2.1.8",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "vitest": "^2.1.8"
   }
 }

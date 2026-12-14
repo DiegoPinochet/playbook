@@ -53,6 +53,22 @@ const api = {
     get: (platform: string) => invoke<unknown>("team.get", platform),
     save: (platform: string, team: unknown) => invoke<unknown>("team.save", platform, team),
   },
+  analysis: {
+    start: (ctx: unknown, input: unknown) => invoke<unknown>("analysis.start", ctx, input),
+    cancel: (ctx: unknown, jobId: string) => invoke<void>("analysis.cancel", ctx, jobId),
+    status: (ctx: unknown) => invoke<unknown>("analysis.status", ctx),
+    openClaudeCode: (ctx: unknown, jobId: string) =>
+      invoke<unknown>("analysis.openClaudeCode", ctx, jobId),
+    showFolder: (ctx: unknown, jobId: string) => invoke<void>("analysis.showFolder", ctx, jobId),
+    retryPart: (ctx: unknown, jobId: string, part: number) =>
+      invoke<void>("analysis.retryPart", ctx, jobId, part),
+    finish: (ctx: unknown, jobId: string) => invoke<void>("analysis.finish", ctx, jobId),
+  },
+  suggestions: {
+    accept: (ctx: unknown, id: string) => invoke<unknown>("suggestions.accept", ctx, id),
+    dismiss: (ctx: unknown, id: string) => invoke<void>("suggestions.dismiss", ctx, id),
+    restore: (ctx: unknown, id: string) => invoke<void>("suggestions.restore", ctx, id),
+  },
   sports: {
     getPlatformSport: (platform: string) => invoke<unknown>("sports.getPlatformSport", platform),
     setPlatformSport: (platform: string, sport: string) =>

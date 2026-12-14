@@ -46,6 +46,7 @@ export * from "./annotations/use-cases/delete-annotation.use-case";
 export * from "./analysis/analysis-job.entity";
 export * from "./analysis/job-files";
 export * from "./analysis/answers";
+export * from "./analysis/use-cases/job-store";
 export * from "./analysis/use-cases/start-analysis.use-case";
 export * from "./analysis/use-cases/manage-analysis.use-case";
 export * from "./analysis/use-cases/sync-analysis.use-case";
