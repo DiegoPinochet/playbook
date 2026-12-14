@@ -23,7 +23,10 @@ async function listFiles(
   const dir = paths.clipsDir(platform, opponentSlug, matchSlug);
   await mkdir(dir, { recursive: true });
   const entries = await readdir(dir, { withFileTypes: true });
-  return entries.filter((e) => e.isFile() && e.name.endsWith(".json")).map((e) => e.name);
+  // The player-tracking branch writes <clipId>.tracking.json next to the clips.
+  return entries
+    .filter((e) => e.isFile() && e.name.endsWith(".json") && !e.name.endsWith(".tracking.json"))
+    .map((e) => e.name);
 }
 
 export const clipRepository = {
