@@ -17,6 +17,11 @@ description: Use when changing the on-disk JSON shape, adding a new entity to pe
         ├── match.json
         ├── video.<ext>
         ├── players.json           ← roster
+        ├── suggestions/<uuid>.json ← moments found by the user's agent (version 2)
+        ├── analysis/<jobId>/      ← contract with the user's agent
+        │   ├── job.json, INSTRUCTIONS.md, GUIDE.md, answer.schema.json
+        │   ├── frames/part-NN/    ← deleted when the job is finished
+        │   └── answers/part-NN.json ← written by the agent: untrusted input
         ├── clips/<uuid>.json      ← one file per clip
         └── annotations/
             ├── <uuid>.json        ← annotation metadata
@@ -40,6 +45,8 @@ Always go through `paths.*` from `@playbook/file-system`:
 - `paths.annotationsDir(...)`, `paths.annotationFile(..., id)`, `paths.annotationThumbnail(..., fileName)`
 - `paths.playersFile(...)`
 - `paths.globalTagsFile(platform)`, `paths.tagGuidesFile(platform)`, `paths.teamFile(platform)`
+- `paths.suggestionsDir(...)`, `paths.suggestionFile(..., id)`
+- `paths.analysisDir(...)`, `paths.analysisJobDir(..., jobId)`
 - `paths.settingsFile(userDataDir)`
 
 ## Atomic writes

@@ -57,6 +57,9 @@ disk: <platformFolder>/<opponentSlug>/<matchSlug>/...
 │   │   ├── match.json          ← MatchEntity
 │   │   ├── video.<ext>         ← imported source
 │   │   ├── players.json        ← roster
+│   │   ├── suggestions/
+│   │   │   └── <uuid>.json     ← SuggestionEntity
+│   │   ├── analysis/<jobId>/   ← job folder for the user's AI agent (frames in, answers out)
 │   │   ├── clips/
 │   │   │   └── <uuid>.json     ← ClipEntity
 │   │   └── annotations/
