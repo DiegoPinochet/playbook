@@ -26,7 +26,8 @@ export function SuggestionsPanel({
   const byStatus = (status: SuggestionEntity["status"]) =>
     suggestions.filter((s) => s.status === status);
   const pending = byStatus("pending");
-  if (!job && pending.length === 0) return null;
+  // Reviewed ones keep the panel open, so a dismissal can always be undone.
+  if (!job && suggestions.length === 0) return null;
 
   const open = job?.status === "open" ? job : null;
   const complete = open !== null && partsAnswered === open.parts.length;
@@ -44,7 +45,12 @@ export function SuggestionsPanel({
 
   async function openAgent(jobId: string) {
     // Anything but a plain launch needs the steps in the dialog.
-    if (lastAgent() !== "claude-code" || (await openClaudeCode(ctx, jobId))) onOpenDialog();
+    if (lastAgent() === "claude-code") {
+      const problem = await openClaudeCode(ctx, jobId);
+      if (!problem) return;
+      toast.error(problem);
+    }
+    onOpenDialog();
   }
 
   return (
@@ -97,6 +103,11 @@ export function SuggestionsPanel({
         )}
 
         {open && (
+          <p className="text-xs text-muted-foreground">
+            Images use {Math.round(open.framesBytes / 1e6)} MB until you finish. Suggestions stay.
+          </p>
+        )}
+        {open && (
           <div className="flex gap-2">
             {!complete && (
               <Button size="sm" variant="outline" onClick={() => attempt(() => openAgent(open.id))}>
@@ -106,7 +117,6 @@ export function SuggestionsPanel({
             <Button
               size="sm"
               variant={complete ? "default" : "ghost"}
-              title={`Keeps the suggestions and frees ${Math.round(open.framesBytes / 1e6)} MB of images`}
               onClick={() => attempt(() => window.api.analysis.finish(ctx, open.id))}
             >
               {complete ? "Finish" : "Finish here"}

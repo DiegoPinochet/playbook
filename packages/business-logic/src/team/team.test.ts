@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -33,13 +33,16 @@ it("saves trimmed values without blank or repeated short names", async () => {
 
 it("needs a name and limits the notes", async () => {
   await expect(saveTeamUseCase(platform, { ...team, name: " " })).rejects.toThrow();
-  await expect(
-    saveTeamUseCase(platform, { ...team, notes: "x".repeat(1001) })
-  ).rejects.toThrow();
+  await expect(saveTeamUseCase(platform, { ...team, notes: "x".repeat(1001) })).rejects.toThrow();
 });
 
 it("survives a change of sport", async () => {
   await saveTeamUseCase(platform, team);
   await setPlatformSportUseCase(platform, "football");
   expect((await getTeamUseCase(platform))!.name).toBe("Old Club");
+});
+
+it("treats an unusable team file as no team, so it can be filled in again", async () => {
+  await writeFile(join(platform, "team.json"), '{"notes":"no name"}');
+  expect(await getTeamUseCase(platform)).toBeNull();
 });

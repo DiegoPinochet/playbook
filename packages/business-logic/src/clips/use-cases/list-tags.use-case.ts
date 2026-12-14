@@ -29,7 +29,11 @@ export async function listTagsUseCase(platformFolder: string): Promise<TagEntity
   const presetIds = new Set(presets.map((t) => t.id));
   const [customs, guides] = await Promise.all([
     tagRepository.list(platformFolder),
-    tagGuideRepository.read(platformFolder),
+    // Without its guides a tag still works, so a damaged file must not hide every tag and clip.
+    tagGuideRepository.read(platformFolder).catch((err: unknown) => {
+      console.warn("Skipping unreadable tag guides", err);
+      return {} as Record<string, unknown>;
+    }),
   ]);
   const visibleCustoms: TagEntity[] = customs
     // Custom tags are never stored as default. Ones that are were left by an old version.

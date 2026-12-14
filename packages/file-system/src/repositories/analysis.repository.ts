@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { atomicWriteJson, readJson } from "../atomic-write";
+import { atomicWriteJson, readJsonOrSkip } from "../atomic-write";
 import * as paths from "../paths";
 
 /**
@@ -14,7 +14,7 @@ export const analysisRepository = {
     const jobs = await Promise.all(
       (entries ?? [])
         .filter((e) => e.isDirectory())
-        .map((e) => readJson<unknown>(join(dir, e.name, "job.json")))
+        .map((e) => readJsonOrSkip<unknown>(join(dir, e.name, "job.json")))
     );
     return jobs.filter((job) => job !== null);
   },
@@ -47,7 +47,7 @@ export const analysisRepository = {
   },
 
   async removeAnswer(jobDir: string, partName: string): Promise<void> {
-    await rm(join(jobDir, "answers", `${partName}.json`), { force: true });
+    await rm(join(jobDir, "answers", `${partName}.json`), { recursive: true, force: true });
   },
 
   async framesBytes(jobDir: string): Promise<number> {

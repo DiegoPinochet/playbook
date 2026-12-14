@@ -8,6 +8,8 @@ export const suggestionSchema = z.object({
   jobId: z.string().uuid(),
   startSec: z.number().nonnegative(),
   endSec: z.number().positive(),
+  foundStartSec: z.number().nonnegative(),
+  foundEndSec: z.number().positive(),
   tagIds: z.array(z.string()).min(1),
   playerNumbers: z.array(z.number().int().min(1).max(99)),
   confidence: z.number().min(0).max(1),

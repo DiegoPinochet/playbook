@@ -64,6 +64,7 @@ export function TeamTab({ platform }: { platform: string }) {
         <Label htmlFor="team-short">Short names</Label>
         <Input
           id="team-short"
+          maxLength={200}
           placeholder="As in match titles or on scoreboards, separated by commas"
           value={shortNames}
           onChange={(e) => setShortNames(e.target.value)}

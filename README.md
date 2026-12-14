@@ -18,7 +18,7 @@
 
 Playbook is a desktop tool for rugby coaches and analysts who scout opposing teams. You import a match video, tag plays as you watch, attach annotations and frame snapshots, then cut and export clip reels per opponent or per player.
 
-Playbook keeps everything on your machine. No accounts, no cloud, no telemetry. Your match footage and notes live as plain files in a folder you choose. The one exception is yours to make: **Analyze match** is optional, and hands images from a video to your own AI agent, which sends them to its provider.
+Playbook keeps everything on your machine. No accounts, no cloud, no telemetry. Your match footage and notes live as plain files in a folder you choose. The one exception is yours to make: **Analyze match** is optional, and hands images from a video, the team details and your tag descriptions to your own AI agent, which sends them to its provider.
 
 ## Why local-first
 
@@ -35,7 +35,7 @@ Match footage is often shared under restrictive terms (clubs, leagues, broadcast
 - **Tagging** — punch in/out timestamps with custom tag sets per match (defaults included).
 - **Clips** — every tagged moment becomes a clip with metadata (players involved, notes, star rating).
 - **Annotations** — pause on a frame, draw/note on it, save the snapshot alongside the clip.
-- **Analyze match** (rugby) — your own AI agent looks through the video and suggests clips to accept or dismiss. Uses the login you already have; no API key. Tested with Claude Code.
+- **Analyze match** (rugby) — your own AI agent looks through the video and suggests clips to accept or dismiss. Uses the login you already have; no API key. Tested with Claude Code on a Mac; not yet checked on Windows.
 - **Player reports** — per-player view aggregating their actions across a match.
 - **Opponent notes** — global scouting notes per rival team.
 - **Cuts & exports** — ffmpeg-powered clip extraction and concat for sharing reels.
@@ -180,7 +180,7 @@ Then build the UI on top of `window.api` from a Zustand store or a route page.
 - The renderer runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. It cannot touch the filesystem or spawn processes directly.
 - The only renderer↔main surface is the typed `window.api` defined in `preload`. Each method maps to a single IPC channel and a single use case.
 - Repositories validate every JSON file with Zod before returning it, so a hand-edited or corrupted file fails loudly instead of poisoning state.
-- The app makes no outbound network requests at runtime. **Analyze match** only prepares a folder and opens your AI agent in it. The agent runs outside Playbook, with your own login, and sends those images to its provider. Playbook asks before preparing them, and never sees your login.
+- The app makes no outbound network requests at runtime. **Analyze match** only prepares a folder and opens your AI agent in it. The agent runs outside Playbook, with your own login, and sends the images, team details and tag descriptions to its provider. Playbook asks before preparing them, and never sees your login.
 
 ## Contributing
 

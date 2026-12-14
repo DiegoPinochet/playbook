@@ -17,6 +17,8 @@ const ev = (
   ({
     startSec,
     endSec,
+    foundStartSec: startSec,
+    foundEndSec: endSec,
     tagIds,
     playerNumbers: [],
     confidence: 0.9,
@@ -105,4 +107,12 @@ it("keeps two kinds of moment at the same time", () => {
   expect(
     reconcile([ev(10, 20, ["lineout"]), ev(10, 20, ["scrum"])], [], [], job.eventTags).create
   ).toHaveLength(2);
+});
+
+it("keeps short events that follow each other closely", () => {
+  const raw = answer(
+    ...Array.from({ length: 10 }, (_, i) => ({ ...ev(50 + i * 6, 55 + i * 6, ["scrum"]) }))
+  );
+  const { events } = cleanAnswer(raw, job);
+  expect(reconcile(events, [], [], job.eventTags).create).toHaveLength(10);
 });

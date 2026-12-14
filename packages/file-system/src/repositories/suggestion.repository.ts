@@ -1,5 +1,5 @@
 import { readdir, rm } from "node:fs/promises";
-import { atomicWriteJson, readJson } from "../atomic-write";
+import { atomicWriteJson, readJsonOrSkip } from "../atomic-write";
 import * as paths from "../paths";
 
 type SuggestionRecord = { id: string };
@@ -16,7 +16,7 @@ export const suggestionRepository = {
       names
         .filter((name) => name.endsWith(".json"))
         .map((name) =>
-          readJson<unknown>(
+          readJsonOrSkip<unknown>(
             paths.suggestionFile(platform, opponentSlug, matchSlug, name.replace(/\.json$/, ""))
           )
         )

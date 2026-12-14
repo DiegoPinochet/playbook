@@ -9,6 +9,8 @@ const POLL_MS = 3000;
 type AnalysisStore = {
   ctx: MatchContext | null;
   state: AnalysisState | null;
+  /** Why the last status check failed, if it did. */
+  problem: string | null;
   /** When the user last sent the job to an agent from this window. */
   sentAt: number | null;
   /** Follows a match until the returned function is called. */
@@ -36,17 +38,25 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => {
   return {
     ctx: null,
     state: null,
+    problem: null,
     sentAt: null,
     watch: (ctx) => {
-      set({ ctx, state: null, sentAt: null });
+      set({ ctx, state: null, problem: null, sentAt: null });
       const poll = () =>
         get()
           .refresh()
-          .catch((err: unknown) => console.error("[analysis] status", err));
+          .catch((err: unknown) => {
+            if (get().ctx !== ctx) return;
+            const problem = err instanceof Error ? err.message : String(err);
+            // Polling would repeat the same message every few seconds.
+            if (problem !== get().problem) toast.error(`Could not check the analysis: ${problem}`);
+            set({ problem });
+          });
       void poll();
       const timer = setInterval(() => {
         // With no job there is nothing to wait for: starting one refreshes by itself.
-        if (get().state?.job) void poll();
+        const { state } = get();
+        if (!state || state.job) void poll();
       }, POLL_MS);
       return () => {
         clearInterval(timer);
@@ -59,7 +69,7 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => {
       const state = await window.api.analysis.status(ctx);
       // The user may have moved to another match while this was loading.
       if (get().ctx !== ctx) return;
-      set({ state });
+      set({ state, problem: null });
       if (state.error) toast.error(`Could not prepare the match: ${state.error}`);
     },
     markSent: () => set({ sentAt: Date.now() }),

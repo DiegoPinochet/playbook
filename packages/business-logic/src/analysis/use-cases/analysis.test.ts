@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -11,12 +11,11 @@ import {
 import type { AnalysisStartInput } from "../analysis-job.entity";
 import {
   discardAnalysisUseCase,
-  finishAnalysisUseCase,
   openAnalysisUseCase,
   retryPartUseCase,
 } from "./manage-analysis.use-case";
 import { startAnalysisUseCase } from "./start-analysis.use-case";
-import { syncAnalysisUseCase } from "./sync-analysis.use-case";
+import { finishAnalysisUseCase, syncAnalysisUseCase } from "./sync-analysis.use-case";
 
 const MATCH_ID = "69c6846f-dfe7-4237-a3af-809dbe51b41d";
 const CLIP_ID = "349de5c7-a4fd-49eb-8c8e-55c3b39f975c";
@@ -265,4 +264,45 @@ it("only touches a job that exists", async () => {
   await expect(discardAnalysisUseCase(ctx, "../clips")).rejects.toThrow("Analysis not found");
   await expect(finishAnalysisUseCase(ctx, "../clips")).rejects.toThrow("Analysis not found");
   expect(await names("clips")).toHaveLength(1);
+});
+
+it("keeps working next to damaged files", async () => {
+  const first = await openJob();
+  await finishAnalysisUseCase(ctx, first.id);
+  await writeFile(join(matchDir, "analysis", first.id, "job.json"), "");
+  await mkdir(join(matchDir, "suggestions"), { recursive: true });
+  await writeFile(join(matchDir, "suggestions", "broken.json"), '{"vers');
+  await writeFile(join(platform, "team.json"), '{"notes":"no name"}');
+
+  const job = await openJob();
+  await mkdir(join(matchDir, "analysis", job.id, "answers", "part-01.json"));
+  await answer(job.id, 2, [event(200, ["scrum"])]);
+  expect(await syncAnalysisUseCase(ctx)).toMatchObject({ partsAnswered: 1, unreadableParts: [1] });
+  await retryPartUseCase(ctx, job.id, 1);
+  expect((await syncAnalysisUseCase(ctx)).unreadableParts).toEqual([]);
+});
+
+it("doesn't mistake a moment next to an accepted one for the same", async () => {
+  const job = await openJob();
+  await answer(job.id, 1, [event(20, ["scrum"])]);
+  await acceptSuggestionUseCase(ctx, (await pending())[0]!.id);
+  await answer(job.id, 2, [event(31, ["scrum"])]);
+  expect(await pending()).toHaveLength(1);
+});
+
+it("finishing first imports an answer that just arrived", async () => {
+  const job = await openJob();
+  await answer(job.id, 1, [event(150, ["scrum"])]);
+  await finishAnalysisUseCase(ctx, job.id);
+  expect(await pending()).toHaveLength(1);
+});
+
+it("can finish again after the frames couldn't be deleted", async () => {
+  const job = await openJob();
+  const part = join(matchDir, "analysis", job.id, "frames", "part-01");
+  await chmod(part, 0o555);
+  await expect(finishAnalysisUseCase(ctx, job.id)).rejects.toThrow();
+  await chmod(part, 0o755);
+  await finishAnalysisUseCase(ctx, job.id);
+  expect(await names(`analysis/${job.id}`)).not.toContain("frames");
 });

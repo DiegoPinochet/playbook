@@ -84,6 +84,7 @@ export function AnalyzeForm({
       await onStart({ teams, tagIds: chosen.map((t) => t.id), ...range });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not start the analysis");
+    } finally {
       setStarting(false);
     }
   }

@@ -67,6 +67,7 @@ export function AnalyzeDialog({
   onTeamsSaved: (teams: MatchTeams) => void;
 }) {
   const state = useAnalysisStore((s) => s.state);
+  const problem = useAnalysisStore((s) => s.problem);
   const refresh = useAnalysisStore((s) => s.refresh);
   // undefined until read, so the form is only filled in once.
   const [team, setTeam] = useState<TeamEntity | null | undefined>(undefined);
@@ -106,7 +107,13 @@ export function AnalyzeDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {!job && team !== undefined && (
+        {!state && (
+          <p className="text-sm text-muted-foreground">
+            {problem ? `Could not check this match: ${problem}` : "Checking this match…"}
+          </p>
+        )}
+
+        {state && !job && team !== undefined && (
           <AnalyzeForm
             initialTeams={suggestTeams(match, opponentName, team)}
             tags={tags}
@@ -143,12 +150,18 @@ export function AnalyzeDialog({
         )}
 
         {job?.status === "open" && (
-          <AgentHandoff
-            ctx={ctx}
-            job={job}
-            folder={state!.folder!}
-            onSent={() => onOpenChange(false)}
-          />
+          <>
+            <AgentHandoff
+              ctx={ctx}
+              job={job}
+              folder={state!.folder!}
+              onSent={() => onOpenChange(false)}
+            />
+            <p className="text-xs text-muted-foreground">
+              This analysis is still open. To start a different one, finish it first in the
+              Suggestions panel.
+            </p>
+          </>
         )}
       </DialogContent>
     </Dialog>

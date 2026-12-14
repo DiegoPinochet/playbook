@@ -9,6 +9,9 @@ const REASON_MAX = 500;
 export type Span = { startSec: number; endSec: number; tagIds: string[] };
 
 export type FoundEvent = Span & {
+  /** Times as the agent gave them. startSec and endSec add some margin around these. */
+  foundStartSec: number;
+  foundEndSec: number;
   playerNumbers: number[];
   confidence: number;
   reason: string;
@@ -51,6 +54,8 @@ export function cleanAnswer(
     events.push({
       startSec: Math.max(job.startSec, e.startSec - PAD_START_SEC),
       endSec: Math.min(job.endSec, e.endSec + PAD_END_SEC),
+      foundStartSec: e.startSec,
+      foundEndSec: e.endSec,
       tagIds,
       playerNumbers: [
         ...new Set(
@@ -73,12 +78,17 @@ export function sameMoment(a: Span, b: Span, eventTags: string[]): boolean {
   return overlap >= Math.min(a.endSec - a.startSec, b.endSec - b.startSec) / 2;
 }
 
+/** The margin would make separate moments that follow each other closely look like one. */
+function withoutMargin(event: FoundEvent): Span {
+  return { startSec: event.foundStartSec, endSec: event.foundEndSec, tagIds: event.tagIds };
+}
+
 /** Decides which new events become suggestions, next to what is already there. */
 export function reconcile(
   incoming: FoundEvent[],
   pending: Array<FoundEvent & { id: string }>,
-  /** Clips, plus suggestions already accepted or dismissed. */
-  decided: Span[],
+  /** Clips the user made, and suggestions already accepted or dismissed. */
+  decided: Array<Span | FoundEvent>,
   eventTags: string[]
 ): { create: FoundEvent[]; removeIds: string[]; alreadyTagged: number } {
   const create: FoundEvent[] = [];
@@ -86,7 +96,12 @@ export function reconcile(
   let alreadyTagged = 0;
 
   for (const event of [...incoming].sort((a, b) => b.confidence - a.confidence)) {
-    const same = (other: Span) => sameMoment(event, other, eventTags);
+    const same = (other: Span | FoundEvent) =>
+      sameMoment(
+        withoutMargin(event),
+        "foundStartSec" in other ? withoutMargin(other) : other,
+        eventTags
+      );
     if (decided.some(same)) {
       alreadyTagged += 1;
       continue;

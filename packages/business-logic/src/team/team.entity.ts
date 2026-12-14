@@ -6,7 +6,7 @@ export const teamSchema = z.object({
   name: z.string().trim().min(1, "Team name is required").max(80),
   /** Other names the team goes by in match titles or on scoreboards. */
   shortNames: z
-    .array(z.string().trim().max(40))
+    .array(z.string().trim().max(200))
     .default([])
     .transform((names) => {
       const seen = new Set<string>();

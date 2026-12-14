@@ -25,7 +25,7 @@ export async function createCustomTagUseCase(
   }
 
   const existing = await tagRepository.list(platformFolder);
-  if (existing.some((t) => t.id === id)) {
+  if (existing.some((t) => t.id === id && !t.isDefault)) {
     throw new Error(`Tag "${id}" already exists`);
   }
 

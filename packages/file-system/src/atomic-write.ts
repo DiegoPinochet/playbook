@@ -18,3 +18,13 @@ export async function readJson<T>(path: string): Promise<T | null> {
     throw err;
   }
 }
+
+/** For lists, where one damaged file shouldn't hide all the others. */
+export async function readJsonOrSkip<T>(path: string): Promise<T | null> {
+  try {
+    return await readJson<T>(path);
+  } catch (err) {
+    console.warn(`Skipping unreadable file ${path}`, err);
+    return null;
+  }
+}

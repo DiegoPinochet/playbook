@@ -91,3 +91,17 @@ it("ignores a broken entry in tag-guides.json", async () => {
   expect(lineout.description).toBe(lineout.defaultDescription);
   expect((await tag("try"))!.description).toBe("Mine");
 });
+
+it("still lists tags when tag-guides.json is damaged, and won't overwrite it", async () => {
+  await writeFile(join(platform, "tag-guides.json"), '{"lineout": {');
+  expect((await tag("lineout"))!.description).not.toBe("");
+  await expect(
+    updateTagGuideUseCase(platform, { tagId: "lineout", description: "x" })
+  ).rejects.toThrow();
+});
+
+it("lets the user create a tag whose name an old leftover holds", async () => {
+  await write("tags.json", [leftover("defense")]);
+  await createCustomTagUseCase(platform, { label: "Defense" });
+  expect((await tag("defense"))!.isDefault).toBe(false);
+});

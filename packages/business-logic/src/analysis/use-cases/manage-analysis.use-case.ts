@@ -11,15 +11,18 @@ import { jobDir, requireActiveJob } from "./job-store";
 export function openAnalysisUseCase(ctx: MatchContext, jobId: string): Promise<void> {
   return inMatchOrder(ctx, async () => {
     const job = await requireActiveJob(ctx, jobId);
-    for (const s of await listSuggestionsUseCase(ctx)) {
-      const inRange = s.startSec < job.endSec && s.endSec > job.startSec;
-      if (s.status === "pending" && inRange) {
-        await suggestionRepository.remove(ctx.platform, ctx.opponentSlug, ctx.matchSlug, s.id);
-      }
-    }
     const dir = jobDir(ctx, jobId);
     const framesBytes = await analysisRepository.framesBytes(dir);
+    const replaced = (await listSuggestionsUseCase(ctx)).filter(
+      (s) => s.status === "pending" && s.startSec < job.endSec && s.endSec > job.startSec
+    );
     await analysisRepository.saveJob(dir, { ...job, status: "open", framesBytes });
+    // The job is ready from here on. One that can't be deleted is only an extra suggestion.
+    await Promise.allSettled(
+      replaced.map((s) =>
+        suggestionRepository.remove(ctx.platform, ctx.opponentSlug, ctx.matchSlug, s.id)
+      )
+    );
   });
 }
 
@@ -37,15 +40,5 @@ export function retryPartUseCase(ctx: MatchContext, jobId: string, part: number)
     const job = await requireActiveJob(ctx, jobId);
     if (!job.parts.some((p) => p.part === part)) throw new Error("Part not found");
     await analysisRepository.removeAnswer(jobDir(ctx, jobId), partName(part));
-  });
-}
-
-/** Ends a job. Suggestions and the small text files stay; the frames go. */
-export function finishAnalysisUseCase(ctx: MatchContext, jobId: string): Promise<void> {
-  return inMatchOrder(ctx, async () => {
-    const job = await requireActiveJob(ctx, jobId);
-    const dir = jobDir(ctx, jobId);
-    await analysisRepository.saveJob(dir, { ...job, status: "finished", framesBytes: 0 });
-    await analysisRepository.removeFrames(dir);
   });
 }
