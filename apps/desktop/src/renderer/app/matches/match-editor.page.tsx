@@ -9,6 +9,7 @@ import {
   Plus,
   RotateCcw,
   RotateCw,
+  Sparkles,
   Star,
   Trash2,
   Users,
@@ -34,13 +35,16 @@ import { useSettingsStore } from "@/_stores/settings.store";
 import { useOpponentsStore } from "@/_stores/opponents.store";
 import { useClipsStore } from "@/_stores/clips.store";
 import { useTourStore } from "@/_stores/tour.store";
+import { useAnalysisStore } from "@/_stores/analysis.store";
+import { AnalyzeDialog } from "./_components/analyze-dialog";
+import { SuggestionsPanel } from "./_components/suggestions-panel";
 
 export function MatchEditorPage() {
   const { opponentSlug, matchSlug } = useParams<{
     opponentSlug: string;
     matchSlug: string;
   }>();
-  const { settings } = useSettingsStore();
+  const { settings, platformSport } = useSettingsStore();
   const { opponents, load: loadOpponents } = useOpponentsStore();
   const {
     clips,
@@ -60,6 +64,7 @@ export function MatchEditorPage() {
   const [inSec, setInSec] = useState<number | null>(null);
   const [outSec, setOutSec] = useState<number | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [analyzeOpen, setAnalyzeOpen] = useState(false);
   const [editingClip, setEditingClip] = useState<ClipEntity | null>(null);
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
   const [filterTagIds, setFilterTagIds] = useState<string[]>([]);
@@ -85,6 +90,12 @@ export function MatchEditorPage() {
       setMatch((found as MatchEntity | undefined) ?? null);
     });
   }, [ctx, loadClips]);
+
+  const watchAnalysis = useAnalysisStore((s) => s.watch);
+
+  useEffect(() => {
+    if (ctx) return watchAnalysis(ctx);
+  }, [ctx, watchAnalysis]);
 
   const startTour = useTourStore((s) => s.start);
 
@@ -215,6 +226,16 @@ export function MatchEditorPage() {
       ]}
       rightSlot={
         <>
+          {platformSport === "rugby" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!match || durationSec === 0}
+              onClick={() => setAnalyzeOpen(true)}
+            >
+              <Sparkles className="size-4" /> Analyze match
+            </Button>
+          )}
           <Link
             to={`/opponents/${opponentSlug}/matches/${matchSlug}/players`}
             className="inline-flex"
@@ -419,6 +440,12 @@ export function MatchEditorPage() {
         </section>
 
         <aside className="flex w-80 shrink-0 flex-col border-l border-border bg-sidebar">
+          <SuggestionsPanel
+            ctx={ctx}
+            tags={tags}
+            onSeek={seekTo}
+            onOpenDialog={() => setAnalyzeOpen(true)}
+          />
           <div className="flex flex-col gap-2 border-b border-border p-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -495,6 +522,19 @@ export function MatchEditorPage() {
           </div>
         </aside>
       </div>
+
+      {match && (
+        <AnalyzeDialog
+          open={analyzeOpen}
+          onOpenChange={setAnalyzeOpen}
+          ctx={ctx}
+          match={match}
+          opponentName={opponent?.name ?? ""}
+          tags={tags}
+          durationSec={durationSec}
+          onTeamsSaved={(teams) => setMatch({ ...match, teams })}
+        />
+      )}
 
       <ClipEditorDialog
         open={dialogOpen}

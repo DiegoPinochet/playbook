@@ -1,5 +1,6 @@
 export * from "./opponents/opponent.entity";
 export * from "./matches/match.entity";
+export type { MatchContext } from "./matches/match-context";
 export * from "./clips/clip.entity";
 export * from "./clips/tag.entity";
 export * from "./clips/tag-guide.entity";
