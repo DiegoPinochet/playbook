@@ -57,6 +57,7 @@ const api = {
     start: (ctx: unknown, input: unknown) => invoke<unknown>("analysis.start", ctx, input),
     cancel: (ctx: unknown, jobId: string) => invoke<void>("analysis.cancel", ctx, jobId),
     status: (ctx: unknown) => invoke<unknown>("analysis.status", ctx),
+    claudeCodeReady: () => invoke<boolean>("analysis.claudeCodeReady"),
     openClaudeCode: (ctx: unknown, jobId: string) =>
       invoke<unknown>("analysis.openClaudeCode", ctx, jobId),
     showFolder: (ctx: unknown, jobId: string) => invoke<void>("analysis.showFolder", ctx, jobId),

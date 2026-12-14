@@ -124,6 +124,8 @@ export interface PlaybookApi {
     start(ctx: MatchContext, input: AnalysisStartInput): Promise<AnalysisJob>;
     cancel(ctx: MatchContext, jobId: string): Promise<void>;
     status(ctx: MatchContext): Promise<AnalysisState>;
+    /** False when Claude Code isn't installed, or was never used in a terminal. */
+    claudeCodeReady(): Promise<boolean>;
     openClaudeCode(ctx: MatchContext, jobId: string): Promise<OpenAgentResult>;
     showFolder(ctx: MatchContext, jobId: string): Promise<void>;
     retryPart(ctx: MatchContext, jobId: string, part: number): Promise<void>;

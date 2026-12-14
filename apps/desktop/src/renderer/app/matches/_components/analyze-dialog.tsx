@@ -17,8 +17,9 @@ import type {
   TeamEntity,
 } from "@playbook/business-logic/pure";
 import { useAnalysisStore } from "@/_stores/analysis.store";
-import { AgentHandoff } from "./agent-handoff";
+import { AgentHandoff, lastAgent, rememberAgent, type Agent } from "./agent-handoff";
 import { AnalyzeForm } from "./analyze-form";
+import { ClaudeCodeSetup } from "./claude-code-setup";
 
 /** Words only, lower case, so "OB" is found in "Fecha 3: OB vs OR" but not in "Bob". */
 const words = (text: string) =>
@@ -72,7 +73,14 @@ export function AnalyzeDialog({
   // undefined until read, so the form is only filled in once.
   const [team, setTeam] = useState<TeamEntity | null | undefined>(undefined);
   const [cancelling, setCancelling] = useState(false);
+  const [agent, setAgent] = useState<Agent>(lastAgent);
+  // undefined while checking.
+  const [claudeCodeReady, setClaudeCodeReady] = useState<boolean | undefined>(undefined);
   const job = state?.job ?? null;
+  // Checked before anything else, so nobody fills in the form and waits only to get stuck.
+  const needsSetup =
+    agent === "claude-code" && claudeCodeReady === false && job?.status !== "preparing";
+  const checked = agent === "other" || claudeCodeReady !== undefined;
 
   useEffect(() => {
     if (!open) return;
@@ -81,7 +89,21 @@ export function AnalyzeDialog({
       .get(ctx.platform)
       .then(setTeam)
       .catch(() => setTeam(null));
+    setClaudeCodeReady(undefined);
+    // If the check itself fails, carry on: opening Claude Code checks again.
+    checkClaudeCode().catch(() => setClaudeCodeReady(true));
   }, [open, ctx.platform]);
+
+  async function checkClaudeCode(): Promise<boolean> {
+    const ready = await window.api.analysis.claudeCodeReady();
+    setClaudeCodeReady(ready);
+    return ready;
+  }
+
+  function pickAgent(next: Agent) {
+    rememberAgent(next);
+    setAgent(next);
+  }
 
   async function cancel(jobId: string) {
     setCancelling(true);
@@ -113,7 +135,11 @@ export function AnalyzeDialog({
           </p>
         )}
 
-        {state && !job && team !== undefined && (
+        {state && needsSetup && (
+          <ClaudeCodeSetup onCheck={checkClaudeCode} onUseAnother={() => pickAgent("other")} />
+        )}
+
+        {state && !job && !needsSetup && checked && team !== undefined && (
           <AnalyzeForm
             initialTeams={suggestTeams(match, opponentName, team)}
             tags={tags}
@@ -149,13 +175,16 @@ export function AnalyzeDialog({
           </>
         )}
 
-        {job?.status === "open" && (
+        {job?.status === "open" && !needsSetup && (
           <>
             <AgentHandoff
               ctx={ctx}
               job={job}
               folder={state!.folder!}
               partsLeft={job.parts.length - state!.partsAnswered}
+              agent={agent}
+              onAgentChange={pickAgent}
+              onNotReady={() => setClaudeCodeReady(false)}
               onSent={() => onOpenChange(false)}
             />
             <p className="text-xs text-muted-foreground">

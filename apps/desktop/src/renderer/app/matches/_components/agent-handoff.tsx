@@ -5,26 +5,16 @@ import { AGENT_PROMPT } from "@playbook/business-logic/pure";
 import { useAnalysisStore } from "@/_stores/analysis.store";
 import { UsageWarning } from "./usage-warning";
 
-type Agent = "claude-code" | "other";
+export type Agent = "claude-code" | "other";
 
 const LAST_AGENT_KEY = "analysis.agent";
 
-function lastAgent(): Agent {
+export function lastAgent(): Agent {
   return localStorage.getItem(LAST_AGENT_KEY) === "other" ? "other" : "claude-code";
 }
 
-const PROBLEMS = {
-  "not-set-up":
-    "Claude Code isn't ready for this yet. Open it once, send it any message, then try again. Or use the steps below.",
-  "network-path": "Claude Code can't be opened in a network folder from here. Use the steps below.",
-};
-
-/** Returns a message when Claude Code couldn't be opened. */
-async function openClaudeCode(ctx: MatchContext, jobId: string): Promise<string | null> {
-  const result = await window.api.analysis.openClaudeCode(ctx, jobId);
-  if (!result.opened) return PROBLEMS[result.reason];
-  useAnalysisStore.getState().markSent();
-  return null;
+export function rememberAgent(agent: Agent): void {
+  localStorage.setItem(LAST_AGENT_KEY, agent);
 }
 
 /** Last step of an analysis: get the job folder in front of the user's agent. */
@@ -33,28 +23,31 @@ export function AgentHandoff({
   job,
   folder,
   partsLeft,
+  agent,
+  onAgentChange,
+  onNotReady,
   onSent,
 }: {
   ctx: MatchContext;
   job: AnalysisJob;
   folder: string;
   partsLeft: number;
+  agent: Agent;
+  onAgentChange: (agent: Agent) => void;
+  /** Claude Code turned out not to be set up after all. */
+  onNotReady: () => void;
   onSent: () => void;
 }) {
-  const [agent, setAgent] = useState<Agent>(lastAgent);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  function pick(next: Agent) {
-    localStorage.setItem(LAST_AGENT_KEY, next);
-    setAgent(next);
-    setProblem(null);
-  }
+  const [inNetworkFolder, setInNetworkFolder] = useState(false);
 
   async function open() {
     try {
-      const message = await openClaudeCode(ctx, job.id);
-      setProblem(message);
-      if (!message) onSent();
+      const result = await window.api.analysis.openClaudeCode(ctx, job.id);
+      if (result.opened) {
+        useAnalysisStore.getState().markSent();
+        onSent();
+      } else if (result.reason === "not-set-up") onNotReady();
+      else setInNetworkFolder(true);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not open Claude Code");
     }
@@ -81,7 +74,7 @@ export function AgentHandoff({
               type="radio"
               name="agent"
               checked={agent === option}
-              onChange={() => pick(option)}
+              onChange={() => onAgentChange(option)}
               className="accent-primary"
             />
             {option === "claude-code" ? "Claude Code" : "Another agent"}
@@ -96,11 +89,15 @@ export function AgentHandoff({
             Enter.
           </p>
           <Button onClick={open}>Open Claude Code</Button>
-          {problem && <p className="text-amber-500">{problem}</p>}
+          {inNetworkFolder && (
+            <p className="text-amber-500">
+              Claude Code can't be opened in a network folder from here. Use the steps below.
+            </p>
+          )}
         </div>
       )}
 
-      {(agent === "other" || problem) && (
+      {(agent === "other" || inNetworkFolder) && (
         <ol className="list-decimal space-y-3 pl-5">
           <li>
             Open your agent in this folder.{" "}

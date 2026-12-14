@@ -16,7 +16,7 @@ import {
 } from "@playbook/business-logic";
 import { matchRepository, paths } from "@playbook/file-system";
 import type { AnalysisState, OpenAgentResult } from "../../preload/api";
-import { openClaudeCode } from "../agents/open-agent";
+import { isClaudeCodeReady, openClaudeCode } from "../agents/open-agent";
 import { makeSheets } from "../ffmpeg/frame-sheets";
 import { ffmpegBinary, frameFont } from "../ffmpeg/runner";
 import { handle } from "./_helpers";
@@ -109,6 +109,8 @@ export function registerAnalysisHandlers(): void {
   });
 
   handle<[MatchContext], AnalysisState>("analysis.status", (_e, ctx) => readState(ctx));
+
+  handle<[], boolean>("analysis.claudeCodeReady", async () => isClaudeCodeReady());
 
   handle<[MatchContext, string], OpenAgentResult>(
     "analysis.openClaudeCode",
