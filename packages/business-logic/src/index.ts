@@ -28,6 +28,10 @@ export * from "./clips/use-cases/update-tag-guide.use-case";
 
 export * from "./sports";
 
+export * from "./team/team.entity";
+export * from "./team/use-cases/get-team.use-case";
+export * from "./team/use-cases/save-team.use-case";
+
 export * from "./players/player.entity";
 export * from "./players/use-cases/upsert-roster.use-case";
 export * from "./players/use-cases/list-roster.use-case";

@@ -8,6 +8,7 @@ export * from "./clips/tag-group";
 export * from "./players/player.entity";
 export * from "./annotations/annotation.entity";
 export * from "./settings/settings.entity";
+export * from "./team/team.entity";
 export * from "./sports/sport.entity";
 export * from "./sports/platform.entity";
 export * from "./sports/presets";
