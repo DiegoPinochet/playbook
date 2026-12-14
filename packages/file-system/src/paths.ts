@@ -45,4 +45,6 @@ export const platformConfigFile = (platform: string) => join(platform, "platform
 
 export const globalTagsFile = (platform: string) => join(platform, "tags.json");
 
+export const tagGuidesFile = (platform: string) => join(platform, "tag-guides.json");
+
 export const settingsFile = (userDataDir: string) => join(userDataDir, "settings.json");

@@ -2,6 +2,7 @@ export * from "./opponents/opponent.entity";
 export * from "./matches/match.entity";
 export * from "./clips/clip.entity";
 export * from "./clips/tag.entity";
+export * from "./clips/tag-guide.entity";
 export * from "./clips/tag-color";
 export * from "./clips/tag-group";
 export * from "./players/player.entity";

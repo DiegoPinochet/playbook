@@ -1,5 +1,6 @@
 import { tagRepository, slugify } from "@playbook/file-system";
 import { tagSchema, type TagEntity } from "../tag.entity";
+import { DEFAULT_CUSTOM_TAG_KIND } from "../tag-guide.entity";
 import { DEFAULT_TAG_COLOR, isPaletteColor } from "../tag-color";
 import { DEFAULT_TAG_GROUP, tagGroupSchema, type TagGroup } from "../tag-group";
 import { getPlatformSportUseCase } from "../../sports/use-cases/get-platform-sport.use-case";
@@ -35,7 +36,7 @@ export async function createCustomTagUseCase(
 
   const group = input.group ? tagGroupSchema.parse(input.group) : DEFAULT_TAG_GROUP;
 
-  const entity = tagSchema.parse({
+  const record = tagSchema.parse({
     id,
     label: input.label.trim(),
     color,
@@ -43,6 +44,6 @@ export async function createCustomTagUseCase(
     isDefault: false,
     createdAt: new Date().toISOString(),
   });
-  await tagRepository.create(platformFolder, entity);
-  return entity;
+  await tagRepository.create(platformFolder, record);
+  return { ...record, kind: DEFAULT_CUSTOM_TAG_KIND, description: "", defaultDescription: "" };
 }

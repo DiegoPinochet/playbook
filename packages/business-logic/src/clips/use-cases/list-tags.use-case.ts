@@ -1,6 +1,7 @@
-import { tagRepository } from "@playbook/file-system";
+import { tagGuideRepository, tagRepository } from "@playbook/file-system";
 import type { TagEntity } from "../tag.entity";
 import { DEFAULT_TAG_GROUP, tagGroupSchema } from "../tag-group";
+import { DEFAULT_CUSTOM_TAG_KIND, tagGuideSchema } from "../tag-guide.entity";
 import { getPlatformSportUseCase } from "../../sports/use-cases/get-platform-sport.use-case";
 import { SPORT_PRESETS } from "../../sports/presets";
 
@@ -18,15 +19,35 @@ export async function listTagsUseCase(platformFolder: string): Promise<TagEntity
     label: t.label,
     color: t.color,
     group: t.group,
+    kind: t.kind ?? (t.group === "team" ? "detail" : "event"),
+    description: t.description ?? "",
+    defaultDescription: t.description ?? "",
     isDefault: true,
     createdAt: PRESET_CREATED_AT,
   }));
 
   const presetIds = new Set(presets.map((t) => t.id));
-  const customs = await tagRepository.list(platformFolder);
+  const [customs, guides] = await Promise.all([
+    tagRepository.list(platformFolder),
+    tagGuideRepository.read(platformFolder),
+  ]);
   const visibleCustoms: TagEntity[] = customs
-    .filter((c) => !presetIds.has(c.id))
-    .map((c) => ({ ...c, group: storedGroupSchema.parse(c.group) }));
+    // Custom tags are never stored as default. Ones that are were left by an old version.
+    .filter((c) => !presetIds.has(c.id) && !c.isDefault)
+    .map((c) => ({
+      ...c,
+      group: storedGroupSchema.parse(c.group),
+      kind: DEFAULT_CUSTOM_TAG_KIND,
+      description: "",
+      defaultDescription: "",
+    }));
 
-  return [...presets, ...visibleCustoms];
+  return [...presets, ...visibleCustoms].map((tag) => {
+    const guide = tagGuideSchema.safeParse(guides[tag.id]).data;
+    return {
+      ...tag,
+      description: guide?.description || tag.defaultDescription,
+      kind: tag.isDefault ? tag.kind : (guide?.kind ?? tag.kind),
+    };
+  });
 }

@@ -5,6 +5,7 @@ export { opponentRepository } from "./repositories/opponent.repository";
 export { matchRepository } from "./repositories/match.repository";
 export { clipRepository } from "./repositories/clip.repository";
 export { tagRepository } from "./repositories/tag.repository";
+export { tagGuideRepository } from "./repositories/tag-guide.repository";
 export { playerRepository } from "./repositories/player.repository";
 export { annotationRepository } from "./repositories/annotation.repository";
 export { settingsRepository } from "./repositories/settings.repository";
