@@ -2,6 +2,8 @@ import { mkdir, readdir, rm } from "node:fs/promises";
 import { atomicWriteJson, readJson } from "../atomic-write";
 import * as paths from "../paths";
 
+type MatchTeamRecord = { name: string; shirt: string; scoreboardName: string };
+
 type MatchRecord = {
   id: string;
   opponentId: string;
@@ -13,6 +15,11 @@ type MatchRecord = {
   videoFileName: string;
   videoDurationSec: number | null;
   createdAt: string;
+  teams?: {
+    scouted: MatchTeamRecord;
+    other: MatchTeamRecord;
+    yourTeam: "scouted" | "other" | "none";
+  };
 };
 
 async function listSlugs(platform: string, opponentSlug: string): Promise<string[]> {

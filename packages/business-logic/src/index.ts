@@ -42,6 +42,10 @@ export * from "./annotations/use-cases/save-annotation.use-case";
 export * from "./annotations/use-cases/list-annotations.use-case";
 export * from "./annotations/use-cases/delete-annotation.use-case";
 
+export * from "./analysis/analysis-job.entity";
+export * from "./analysis/job-files";
+export * from "./analysis/answers";
+
 export * from "./settings/settings.entity";
 export * from "./settings/use-cases/get-settings.use-case";
 export * from "./settings/use-cases/set-platform-folder.use-case";
