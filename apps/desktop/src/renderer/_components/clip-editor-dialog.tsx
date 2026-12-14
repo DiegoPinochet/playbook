@@ -27,6 +27,7 @@ import {
   groupTags,
 } from "@playbook/business-logic/pure";
 import { useTourStore } from "@/_stores/tour.store";
+import { TagTooltip } from "./tag-tooltip";
 import { formatTime } from "./timeline";
 
 export type ClipEditorSubmit = {
@@ -148,7 +149,12 @@ export function ClipEditorDialog({
         <div className="space-y-3">
           <div data-tour="clip-title">
             <Label htmlFor="c-title">Title</Label>
-            <Input id="c-title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+            <Input
+              id="c-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              autoFocus
+            />
           </div>
           <div>
             <Label htmlFor="c-desc">Description</Label>
@@ -171,21 +177,22 @@ export function ClipEditorDialog({
                     {groupedTags.map((tag) => {
                       const active = tagIds.includes(tag.id);
                       return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onClick={() => toggleTag(tag.id)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs transition-colors data-[active=true]:border-transparent data-[active=true]:text-white"
-                          data-active={active}
-                          style={active ? { backgroundColor: tag.color } : {}}
-                        >
-                          <span
-                            className="size-2 rounded-full"
-                            style={{ backgroundColor: tag.color }}
-                            aria-hidden
-                          />
-                          {tag.label}
-                        </button>
+                        <TagTooltip key={tag.id} tag={tag}>
+                          <button
+                            type="button"
+                            onClick={() => toggleTag(tag.id)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs transition-colors data-[active=true]:border-transparent data-[active=true]:text-white"
+                            data-active={active}
+                            style={active ? { backgroundColor: tag.color } : {}}
+                          >
+                            <span
+                              className="size-2 rounded-full"
+                              style={{ backgroundColor: tag.color }}
+                              aria-hidden
+                            />
+                            {tag.label}
+                          </button>
+                        </TagTooltip>
                       );
                     })}
                   </div>

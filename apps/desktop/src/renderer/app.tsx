@@ -7,6 +7,7 @@ import { OpponentsPage } from "./app/opponents/page";
 import { OpponentDetailPage } from "./app/opponents/opponent-detail.page";
 import { MatchEditorPage } from "./app/matches/match-editor.page";
 import { PlayerReportPage } from "./app/matches/player-report.page";
+import { SettingsPage } from "./app/settings/page";
 import { TourGuide } from "./_components/tour/tour-guide";
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
           />
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/opponents" element={<OpponentsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/opponents/:opponentSlug" element={<OpponentDetailPage />} />
           <Route
             path="/opponents/:opponentSlug/matches/:matchSlug"

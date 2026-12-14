@@ -7,12 +7,15 @@ description: Use when changing the on-disk JSON shape, adding a new entity to pe
 
 ```
 <platformFolder>/
+├── platform.json                  ← sport
+├── tags.json                      ← user-defined custom tags (in addition to defaults from code)
+├── tag-guides.json                ← changed tag descriptions and kinds, keyed by tag id
+├── team.json                      ← the user's own team
 └── <opponentSlug>/
     ├── opponent.json
     └── <matchSlug>/
         ├── match.json
         ├── video.<ext>
-        ├── tags.json              ← user-defined custom tags (in addition to defaults from code)
         ├── players.json           ← roster
         ├── clips/<uuid>.json      ← one file per clip
         └── annotations/
@@ -35,7 +38,8 @@ Always go through `paths.*` from `@playbook/file-system`:
 - `paths.matchMetaFile(...)`
 - `paths.clipsDir(...)`, `paths.clipFile(..., clipId)`
 - `paths.annotationsDir(...)`, `paths.annotationFile(..., id)`, `paths.annotationThumbnail(..., fileName)`
-- `paths.playersFile(...)`, `paths.tagsFile(...)`
+- `paths.playersFile(...)`
+- `paths.globalTagsFile(platform)`, `paths.tagGuidesFile(platform)`, `paths.teamFile(platform)`
 - `paths.settingsFile(userDataDir)`
 
 ## Atomic writes

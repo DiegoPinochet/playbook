@@ -5,11 +5,13 @@ import {
   listClipsUseCase,
   listTagsUseCase,
   updateClipUseCase,
+  updateTagGuideUseCase,
   type ClipCreateInput,
   type ClipEntity,
   type ClipUpdateInput,
   type CreateCustomTagInput,
   type TagEntity,
+  type UpdateTagGuideInput,
 } from "@playbook/business-logic";
 import { handle } from "./_helpers";
 
@@ -42,5 +44,9 @@ export function registerClipsHandlers(): void {
   handle<[string, CreateCustomTagInput], TagEntity>(
     "clips.createCustomTag",
     (_e, platform, input) => createCustomTagUseCase(platform, input)
+  );
+
+  handle<[string, UpdateTagGuideInput], TagEntity>("clips.updateTagGuide", (_e, platform, input) =>
+    updateTagGuideUseCase(platform, input)
   );
 }

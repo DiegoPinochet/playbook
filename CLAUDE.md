@@ -47,12 +47,15 @@ disk: <platformFolder>/<opponentSlug>/<matchSlug>/...
 
 ```
 <platformFolder>/
+├── platform.json               ← sport
+├── tags.json                   ← user-defined custom tags (defaults are in code)
+├── tag-guides.json             ← changed tag descriptions and kinds
+├── team.json                   ← TeamEntity (the user's own team)
 ├── <opponentSlug>/
 │   ├── opponent.json           ← OpponentEntity
 │   ├── <matchSlug>/
 │   │   ├── match.json          ← MatchEntity
 │   │   ├── video.<ext>         ← imported source
-│   │   ├── tags.json           ← user-defined custom tags (defaults are in code)
 │   │   ├── players.json        ← roster
 │   │   ├── clips/
 │   │   │   └── <uuid>.json     ← ClipEntity

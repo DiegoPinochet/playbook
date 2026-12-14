@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { NotebookPen } from "lucide-react";
+import { NotebookPen, Settings } from "lucide-react";
 import { Button, cn, Tooltip, TooltipContent, TooltipTrigger } from "@playbook/ui";
 import { useNotesStore } from "@/_stores/notes.store";
+import { useSettingsStore } from "@/_stores/settings.store";
 import { useTourStore } from "@/_stores/tour.store";
 import { NotesPanel } from "./notes-panel";
 import appIconUrl from "@/assets/app-icon.png";
@@ -19,6 +20,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { open: notesOpen, toggle: toggleNotes } = useNotesStore();
+  const platformFolder = useSettingsStore((s) => s.settings.platformFolder);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -72,6 +74,18 @@ export function AppShell({
         </nav>
         <div className="ml-auto flex items-center gap-2 [-webkit-app-region:no-drag]">
           {rightSlot}
+          {platformFolder && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild size="icon-sm" variant="ghost">
+                  <Link to="/settings" aria-label="Settings">
+                    <Settings className="size-4" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Settings</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

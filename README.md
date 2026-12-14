@@ -72,12 +72,15 @@ The renderer/main boundary is enforced by tsconfig and ESLint-style imports — 
 
 ```
 <platformFolder>/
+├── platform.json                       ← sport
+├── tags.json                           ← your custom tags
+├── tag-guides.json                     ← tag descriptions you changed
+├── team.json                           ← your own team
 └── <opponentSlug>/
     ├── opponent.json                   ← OpponentEntity
     └── <matchSlug>/
         ├── match.json                  ← MatchEntity
         ├── video.<ext>                 ← imported source (copied or referenced)
-        ├── tags.json                   ← custom tag set for this match
         ├── players.json                ← roster
         ├── clips/
         │   └── <uuid>.json             ← ClipEntity

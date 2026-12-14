@@ -14,6 +14,8 @@ import type {
   SettingsEntity,
   Sport,
   TagEntity,
+  TeamEntity,
+  UpdateTagGuideInput,
 } from "@playbook/business-logic";
 
 type CreateMatchPayload = {
@@ -95,6 +97,11 @@ export interface PlaybookApi {
     ): Promise<void>;
     listTags(platform: string): Promise<TagEntity[]>;
     createCustomTag(platform: string, input: CreateCustomTagInput): Promise<TagEntity>;
+    updateTagGuide(platform: string, input: UpdateTagGuideInput): Promise<TagEntity>;
+  };
+  team: {
+    get(platform: string): Promise<TeamEntity | null>;
+    save(platform: string, team: TeamEntity): Promise<TeamEntity>;
   };
   sports: {
     getPlatformSport(platform: string): Promise<Sport | null>;
@@ -116,23 +123,14 @@ export interface PlaybookApi {
     ): Promise<PlayerActionReportRow[]>;
   };
   annotations: {
-    list(
-      platform: string,
-      opponentSlug: string,
-      matchSlug: string
-    ): Promise<AnnotationEntity[]>;
+    list(platform: string, opponentSlug: string, matchSlug: string): Promise<AnnotationEntity[]>;
     save(
       platform: string,
       opponentSlug: string,
       matchSlug: string,
       input: AnnotationCreateInput
     ): Promise<AnnotationEntity>;
-    delete(
-      platform: string,
-      opponentSlug: string,
-      matchSlug: string,
-      id: string
-    ): Promise<void>;
+    delete(platform: string, opponentSlug: string, matchSlug: string, id: string): Promise<void>;
   };
   video: {
     exportClip(payload: ExportClipPayload): Promise<string | null>;

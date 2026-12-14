@@ -46,10 +46,15 @@ const api = {
     listTags: (platform: string) => invoke<unknown[]>("clips.listTags", platform),
     createCustomTag: (platform: string, input: unknown) =>
       invoke<unknown>("clips.createCustomTag", platform, input),
+    updateTagGuide: (platform: string, input: unknown) =>
+      invoke<unknown>("clips.updateTagGuide", platform, input),
+  },
+  team: {
+    get: (platform: string) => invoke<unknown>("team.get", platform),
+    save: (platform: string, team: unknown) => invoke<unknown>("team.save", platform, team),
   },
   sports: {
-    getPlatformSport: (platform: string) =>
-      invoke<unknown>("sports.getPlatformSport", platform),
+    getPlatformSport: (platform: string) => invoke<unknown>("sports.getPlatformSport", platform),
     setPlatformSport: (platform: string, sport: string) =>
       invoke<unknown>("sports.setPlatformSport", platform, sport),
   },
@@ -58,12 +63,8 @@ const api = {
       invoke<unknown[]>("players.list", platform, opponentSlug, matchSlug),
     upsert: (platform: string, opponentSlug: string, matchSlug: string, roster: unknown) =>
       invoke<void>("players.upsert", platform, opponentSlug, matchSlug, roster),
-    report: (
-      platform: string,
-      opponentSlug: string,
-      matchSlug: string,
-      playerNumbers: number[]
-    ) => invoke<unknown[]>("players.report", platform, opponentSlug, matchSlug, playerNumbers),
+    report: (platform: string, opponentSlug: string, matchSlug: string, playerNumbers: number[]) =>
+      invoke<unknown[]>("players.report", platform, opponentSlug, matchSlug, playerNumbers),
   },
   annotations: {
     list: (platform: string, opponentSlug: string, matchSlug: string) =>

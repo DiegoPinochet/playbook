@@ -28,6 +28,7 @@ import type { ClipEntity, MatchEntity, OpponentEntity, TagEntity } from "@playbo
 import { groupTags } from "@playbook/business-logic/pure";
 import { AppShell } from "@/_components/app-shell";
 import { Timeline, formatTime } from "@/_components/timeline";
+import { TagTooltip } from "@/_components/tag-tooltip";
 import { ClipEditorDialog } from "@/_components/clip-editor-dialog";
 import { useSettingsStore } from "@/_stores/settings.store";
 import { useOpponentsStore } from "@/_stores/opponents.store";
@@ -68,10 +69,7 @@ export function MatchEditorPage() {
   const opponent: OpponentEntity | undefined = opponents.find((o) => o.slug === opponentSlug);
   const platform = settings.platformFolder;
   const ctx = useMemo(
-    () =>
-      platform && opponentSlug && matchSlug
-        ? { platform, opponentSlug, matchSlug }
-        : null,
+    () => (platform && opponentSlug && matchSlug ? { platform, opponentSlug, matchSlug } : null),
     [platform, opponentSlug, matchSlug]
   );
 
@@ -274,21 +272,25 @@ export function MatchEditorPage() {
                   const count = clips.filter((c) => c.tagIds.includes(t.id)).length;
                   const active = filterTagIds.includes(t.id);
                   return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() =>
-                        setFilterTagIds((prev) =>
-                          prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]
-                        )
-                      }
-                      className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs hover:bg-accent data-[active=true]:bg-accent"
-                      data-active={active}
-                    >
-                      <span className="size-2 rounded-full" style={{ backgroundColor: t.color }} />
-                      <span className="flex-1 truncate">{t.label}</span>
-                      <span className="text-muted-foreground">{count}</span>
-                    </button>
+                    <TagTooltip key={t.id} tag={t} side="right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFilterTagIds((prev) =>
+                            prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]
+                          )
+                        }
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs hover:bg-accent data-[active=true]:bg-accent"
+                        data-active={active}
+                      >
+                        <span
+                          className="size-2 rounded-full"
+                          style={{ backgroundColor: t.color }}
+                        />
+                        <span className="flex-1 truncate">{t.label}</span>
+                        <span className="text-muted-foreground">{count}</span>
+                      </button>
+                    </TagTooltip>
                   );
                 })}
               </div>
@@ -330,7 +332,7 @@ export function MatchEditorPage() {
                 ref={videoRef}
                 src={videoSrc}
                 className="max-h-full max-w-full"
-                onLoadedMetadata={(e) => setDurationSec((e.currentTarget.duration) || 0)}
+                onLoadedMetadata={(e) => setDurationSec(e.currentTarget.duration || 0)}
                 onTimeUpdate={(e) => setCurrentSec(e.currentTarget.currentTime)}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
@@ -520,7 +522,11 @@ export function MatchEditorPage() {
         onOpenChange={(open) => {
           if (!open) setEditingClip(null);
         }}
-        mode={editingClip ? { kind: "edit", clip: editingClip } : { kind: "create", startSec: null, endSec: null }}
+        mode={
+          editingClip
+            ? { kind: "edit", clip: editingClip }
+            : { kind: "create", startSec: null, endSec: null }
+        }
         tags={tags}
         onSubmit={async (input) => {
           if (!editingClip) return;
@@ -589,11 +595,11 @@ function ClipCard({
           className="-m-1 mt-0.5 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-amber-400"
           aria-pressed={clip.starred}
         >
-          <Star
-            className={`size-3.5 ${clip.starred ? "fill-amber-400 text-amber-400" : ""}`}
-          />
+          <Star className={`size-3.5 ${clip.starred ? "fill-amber-400 text-amber-400" : ""}`} />
         </button>
-        <div className="font-mono text-[11px] text-muted-foreground">{formatTime(clip.startSec)}</div>
+        <div className="font-mono text-[11px] text-muted-foreground">
+          {formatTime(clip.startSec)}
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="font-medium leading-tight">{clip.title}</div>
@@ -602,7 +608,9 @@ function ClipCard({
             </div>
           </div>
           {clip.description && (
-            <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{clip.description}</div>
+            <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+              {clip.description}
+            </div>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1">
             {clip.tagIds.map((id) => {

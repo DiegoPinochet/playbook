@@ -6,6 +6,7 @@ import { registerVideoHandlers } from "./video.ipc";
 import { registerPlayersHandlers } from "./players.ipc";
 import { registerAnnotationsHandlers } from "./annotations.ipc";
 import { registerSportsHandlers } from "./sports.ipc";
+import { registerTeamHandlers } from "./team.ipc";
 
 export function registerIpcHandlers(): void {
   registerSettingsHandlers();
@@ -16,4 +17,5 @@ export function registerIpcHandlers(): void {
   registerPlayersHandlers();
   registerAnnotationsHandlers();
   registerSportsHandlers();
+  registerTeamHandlers();
 }
