@@ -3,8 +3,6 @@ import { matchTeamsSchema } from "../matches/match.entity";
 
 export const PART_SEC = 180;
 export const SHEET_SEC = 18;
-/** How many parts one agent session handles before its memory gets expensive to carry. */
-export const PARTS_PER_SESSION = 10;
 
 export const analysisPartSchema = z.object({
   part: z.number().int().positive(),
@@ -46,7 +44,20 @@ export const analysisStartInputSchema = z
 
 export type AnalysisStartInput = z.infer<typeof analysisStartInputSchema>;
 
-/** Sessions still needed to answer this many parts. */
-export function runsFor(parts: number): number {
-  return Math.ceil(parts / PARTS_PER_SESSION);
+/**
+ * What analyzing this many parts takes, measured with Claude Code on two full-match runs.
+ * The percentages are of a 5-hour limit on Claude Max 5x. Playbook can't see the user's own plan.
+ */
+export function estimateUsage(parts: number): {
+  tokens: number;
+  minutes: number;
+  lowPercent: number;
+  highPercent: number;
+} {
+  return {
+    tokens: parts * 50_000,
+    minutes: Math.ceil(parts / 3),
+    lowPercent: Math.ceil(parts * 0.6),
+    highPercent: Math.ceil(parts * 1.05),
+  };
 }

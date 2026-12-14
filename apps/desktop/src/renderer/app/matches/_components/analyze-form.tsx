@@ -7,8 +7,9 @@ import type {
   MatchTeams,
   TagEntity,
 } from "@playbook/business-logic/pure";
-import { runsFor, splitParts } from "@playbook/business-logic/pure";
+import { splitParts } from "@playbook/business-logic/pure";
 import { formatTime } from "@/_components/timeline";
+import { UsageWarning } from "./usage-warning";
 
 const ON_BY_DEFAULT = ["lineout", "scrum", "try", "turnover", "attack", "defence"];
 
@@ -72,7 +73,6 @@ export function AnalyzeForm({
   }, [wholeMatch, from, to, durationSec]);
   const parts = range ? splitParts(range.startSec, range.endSec) : [];
   const images = parts.reduce((sum, p) => sum + p.sheets, 0);
-  const runs = runsFor(parts.length);
 
   const named = [teams.scouted, teams.other].every((t) => t.name.trim() && t.shirt.trim());
   const ready = named && range && agreed && chosen.some((t) => t.kind === "event") && !starting;
@@ -95,7 +95,7 @@ export function AnalyzeForm({
 
   return (
     <>
-      <div className="max-h-[55vh] space-y-5 overflow-auto pr-1 text-sm">
+      <div className="max-h-[45vh] space-y-5 overflow-auto pr-1 text-sm">
         <section className="space-y-2">
           <h3 className="font-medium">Teams</h3>
           <TeamFields
@@ -163,11 +163,11 @@ export function AnalyzeForm({
             onChange={(e) => setTo(e.target.value)}
           />
         </fieldset>
-        <p className="text-xs text-muted-foreground">
-          {range
-            ? `${images} images, sent to your agent in ${runs} ${runs === 1 ? "run" : "runs"}.`
-            : "Write times as mm:ss, with the end after the start."}
-        </p>
+        {!range && (
+          <p className="text-xs text-amber-500">
+            Write times as mm:ss, with the end after the start.
+          </p>
+        )}
 
         {(["event", "detail"] as const).map((kind) => (
           <section key={kind}>
@@ -205,6 +205,7 @@ export function AnalyzeForm({
           .
         </p>
       </div>
+      {parts.length > 0 && <UsageWarning parts={parts.length} />}
       {/* Outside the scrolling area: it is the reason Prepare stays disabled. */}
       <label className="flex items-start gap-2 rounded-md border border-border p-3 text-sm">
         <input

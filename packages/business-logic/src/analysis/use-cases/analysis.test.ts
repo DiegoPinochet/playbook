@@ -152,7 +152,7 @@ it("imports answers, skipping moments that are already clips", async () => {
   const status = await syncAnalysisUseCase(ctx);
   expect(status.suggestions.map((s) => s.tagIds)).toEqual([["scrum", "attack"]]);
   expect(status.job).toMatchObject({ importedParts: [1], alreadyTagged: 1, framesBytes: 5 });
-  expect(status).toMatchObject({ partsAnswered: 1, runsLeft: 4, unreadableParts: [] });
+  expect(status).toMatchObject({ partsAnswered: 1, unreadableParts: [] });
   expect(status.lastAnswerAt).not.toBeNull();
 });
 
@@ -178,14 +178,6 @@ it("waits for a half-written answer, then reports it and lets it be redone", asy
   await retryPartUseCase(ctx, job.id, 2);
   expect(await names(`analysis/${job.id}/answers`)).toEqual([]);
   expect((await syncAnalysisUseCase(ctx)).unreadableParts).toEqual([]);
-});
-
-it("counts the runs left", async () => {
-  const job = await openJob();
-  for (let part = 1; part <= 10; part += 1) await answer(job.id, part, []);
-  expect((await syncAnalysisUseCase(ctx)).runsLeft).toBe(3);
-  for (let part = 11; part <= 33; part += 1) await answer(job.id, part, []);
-  expect((await syncAnalysisUseCase(ctx)).runsLeft).toBe(0);
 });
 
 it("ignores suggestions from the old version and leaves them on disk", async () => {

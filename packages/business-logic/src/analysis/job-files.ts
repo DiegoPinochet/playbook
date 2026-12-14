@@ -1,5 +1,5 @@
 import type { MatchTeam, MatchTeams } from "../matches/match.entity";
-import { PART_SEC, PARTS_PER_SESSION, SHEET_SEC, type AnalysisPart } from "./analysis-job.entity";
+import { PART_SEC, SHEET_SEC, type AnalysisPart } from "./analysis-job.entity";
 
 export type JobTag = { id: string; label: string; description: string };
 
@@ -45,7 +45,7 @@ The yellow text on each frame is its time in the video (h:mm:ss). Answer in seco
 2. Take the parts below in order. Skip any part that already has a file in \`answers/\`.
 3. Look at every sheet of the part, in \`frames/part-NN/\`. If an event runs past the end of the part, or there may be a try near the end, also look at the first 4 sheets of the next part.
 4. Report only events that start in this part. Write \`answers/part-NN.json\` before you move on to the next part.
-5. Stop after writing ${PARTS_PER_SESSION} parts in this session, and tell the user to press "Open agent again" in Playbook for the rest.
+5. Keep going until every part below has a file in \`answers/\`. Don't stop partway to ask or to report progress. If you can start helper agents, give each one a group of up to 10 parts, at most 3 helpers at a time, and check at the end that no part is missing. A helper follows these same steps for its own parts only and starts no helpers.
 6. Report only what you can see. If a part has no events, write an empty \`events\` list. Use only files in this folder, and write only inside \`answers/\`.
 
 ## Parts

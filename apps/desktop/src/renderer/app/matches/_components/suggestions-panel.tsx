@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button, toast } from "@playbook/ui";
 import type { MatchContext, SuggestionEntity, TagEntity } from "@playbook/business-logic/pure";
 import { useAnalysisStore } from "@/_stores/analysis.store";
-import { lastAgent, openClaudeCode } from "./agent-handoff";
 import { SuggestionCard } from "./suggestion-card";
 
 const QUIET_MS = 10 * 60_000;
@@ -22,7 +21,7 @@ export function SuggestionsPanel({
   const { state, sentAt, refresh } = useAnalysisStore();
   if (!state) return null;
 
-  const { job, suggestions, partsAnswered, unreadableParts, runsLeft, lastAnswerAt } = state;
+  const { job, suggestions, partsAnswered, unreadableParts, lastAnswerAt } = state;
   const byStatus = (status: SuggestionEntity["status"]) =>
     suggestions.filter((s) => s.status === status);
   const pending = byStatus("pending");
@@ -43,16 +42,6 @@ export function SuggestionsPanel({
     }
   }
 
-  async function openAgent(jobId: string) {
-    // Anything but a plain launch needs the steps in the dialog.
-    if (lastAgent() === "claude-code") {
-      const problem = await openClaudeCode(ctx, jobId);
-      if (!problem) return;
-      toast.error(problem);
-    }
-    onOpenDialog();
-  }
-
   return (
     <div className="flex max-h-[55%] flex-col border-b border-border">
       <div className="space-y-2 p-3 pb-2">
@@ -71,8 +60,7 @@ export function SuggestionsPanel({
 
         {open && !complete && (
           <p className="text-xs text-muted-foreground">
-            {runsLeft} {runsLeft === 1 ? "run" : "runs"} left. When your agent stops, open it again
-            to continue.
+            Results appear here as your agent works. If it stops early, open it again to continue.
           </p>
         )}
         {quiet && (
@@ -110,7 +98,7 @@ export function SuggestionsPanel({
         {open && (
           <div className="flex gap-2">
             {!complete && (
-              <Button size="sm" variant="outline" onClick={() => attempt(() => openAgent(open.id))}>
+              <Button size="sm" variant="outline" onClick={onOpenDialog}>
                 {partsAnswered > 0 || sentAt ? "Open agent again" : "Open agent"}
               </Button>
             )}

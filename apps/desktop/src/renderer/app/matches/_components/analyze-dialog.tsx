@@ -155,6 +155,7 @@ export function AnalyzeDialog({
               ctx={ctx}
               job={job}
               folder={state!.folder!}
+              partsLeft={job.parts.length - state!.partsAnswered}
               onSent={() => onOpenChange(false)}
             />
             <p className="text-xs text-muted-foreground">

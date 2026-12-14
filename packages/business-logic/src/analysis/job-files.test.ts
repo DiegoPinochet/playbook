@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { estimateUsage } from "./analysis-job.entity";
 import { buildAnswerSchema, buildGuide, buildInstructions, splitParts } from "./job-files";
 
 const sample: Parameters<typeof buildGuide>[0] = {
@@ -23,11 +24,11 @@ it("handles a duration that isn't a whole number", () => {
   expect(splitParts(0, 180.4).map((p) => p.sheets)).toEqual([10]);
 });
 
-it("lists real sheet counts and the session limit", () => {
+it("lists real sheet counts and asks for the whole list in one go", () => {
   const text = buildInstructions(splitParts(0, 5777));
   expect(text).toContain("part-33 (1 sheet)");
-  expect(text).toContain("Stop after writing 10 parts in this session");
-  expect(text).toContain("Open agent again");
+  expect(text).toContain("Keep going until every part below has a file");
+  expect(text).not.toContain("Stop after");
 });
 
 it("describes teams and tags, and flags a tag without a description", () => {
@@ -51,4 +52,14 @@ it("limits answers to the chosen tags", () => {
   expect(JSON.stringify(buildAnswerSchema(["lineout", "attack"]))).toContain(
     '"enum":["lineout","attack"]'
   );
+});
+
+it("estimates usage from what real matches took", () => {
+  expect(estimateUsage(33)).toEqual({
+    tokens: 1_650_000,
+    minutes: 11,
+    lowPercent: 20,
+    highPercent: 35,
+  });
+  expect(estimateUsage(1)).toEqual({ tokens: 50_000, minutes: 1, lowPercent: 1, highPercent: 2 });
 });

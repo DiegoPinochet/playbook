@@ -3,12 +3,13 @@ import { Button, toast } from "@playbook/ui";
 import type { AnalysisJob, MatchContext } from "@playbook/business-logic/pure";
 import { AGENT_PROMPT } from "@playbook/business-logic/pure";
 import { useAnalysisStore } from "@/_stores/analysis.store";
+import { UsageWarning } from "./usage-warning";
 
 type Agent = "claude-code" | "other";
 
 const LAST_AGENT_KEY = "analysis.agent";
 
-export function lastAgent(): Agent {
+function lastAgent(): Agent {
   return localStorage.getItem(LAST_AGENT_KEY) === "other" ? "other" : "claude-code";
 }
 
@@ -19,7 +20,7 @@ const PROBLEMS = {
 };
 
 /** Returns a message when Claude Code couldn't be opened. */
-export async function openClaudeCode(ctx: MatchContext, jobId: string): Promise<string | null> {
+async function openClaudeCode(ctx: MatchContext, jobId: string): Promise<string | null> {
   const result = await window.api.analysis.openClaudeCode(ctx, jobId);
   if (!result.opened) return PROBLEMS[result.reason];
   useAnalysisStore.getState().markSent();
@@ -31,11 +32,13 @@ export function AgentHandoff({
   ctx,
   job,
   folder,
+  partsLeft,
   onSent,
 }: {
   ctx: MatchContext;
   job: AnalysisJob;
   folder: string;
+  partsLeft: number;
   onSent: () => void;
 }) {
   const [agent, setAgent] = useState<Agent>(lastAgent);
@@ -69,6 +72,7 @@ export function AgentHandoff({
 
   return (
     <div className="space-y-4 text-sm">
+      {partsLeft > 0 && <UsageWarning parts={partsLeft} />}
       <fieldset className="flex items-center gap-4">
         <legend className="mb-1 font-medium">Agent</legend>
         {(["claude-code", "other"] as const).map((option) => (

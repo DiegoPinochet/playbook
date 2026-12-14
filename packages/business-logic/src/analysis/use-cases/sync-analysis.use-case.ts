@@ -4,7 +4,7 @@ import { listClipsUseCase } from "../../clips/use-cases/list-clips.use-case";
 import { inMatchOrder, type MatchContext } from "../../matches/match-context";
 import type { SuggestionEntity } from "../../suggestions/suggestion.entity";
 import { listSuggestionsUseCase } from "../../suggestions/use-cases/list-suggestions.use-case";
-import { runsFor, type AnalysisJob } from "../analysis-job.entity";
+import type { AnalysisJob } from "../analysis-job.entity";
 import { cleanAnswer, reconcile, type FoundEvent } from "../answers";
 import { partName } from "../job-files";
 import { findActiveJob, jobDir, requireActiveJob } from "./job-store";
@@ -16,7 +16,6 @@ export type AnalysisStatus = {
   job: AnalysisJob | null;
   partsAnswered: number;
   unreadableParts: number[];
-  runsLeft: number;
   lastAnswerAt: string | null;
   suggestions: SuggestionEntity[];
 };
@@ -34,7 +33,6 @@ export function syncAnalysisUseCase(ctx: MatchContext, now = new Date()): Promis
       job,
       partsAnswered: job?.importedParts.length ?? 0,
       unreadableParts,
-      runsLeft: job ? runsFor(job.parts.length - job.importedParts.length) : 0,
       lastAnswerAt: lastAnswerAt?.toISOString() ?? null,
       suggestions: await listSuggestionsUseCase(ctx),
     };
