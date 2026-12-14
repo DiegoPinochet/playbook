@@ -128,13 +128,13 @@ Playbook ships as a desktop app for macOS (Apple Silicon) and Windows (x64).
 
 1. Grab the latest `Playbook-<version>-arm64.dmg` from the [Releases](https://github.com/DiegoPinochet/playbook/releases) page.
 2. Open the dmg and drag **Playbook** into Applications.
-3. The build is unsigned, so macOS marks it as quarantined on download. Clear the flag once from a terminal:
+3. Open Playbook. The build isn't signed with an Apple certificate, so macOS blocks it the first time. Choose **Done** (not Move to Trash), then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Playbook. You only do this once per version.
+
+   If that button doesn't appear, clear the download flag from a terminal instead:
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Playbook.app
    ```
-
-   Then launch Playbook normally from Applications or Spotlight.
 4. On first run, pick a platform folder. That's where all your data will live.
 
 ### Windows

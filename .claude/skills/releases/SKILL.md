@@ -47,7 +47,8 @@ The script blocks if:
 - **"Tag v0.1.0 already exists on origin"** → bump `apps/desktop/package.json` then commit.
 - **"GH_TOKEN missing"** → `gh auth login` and re-run.
 - **"hdiutil: Resource busy"** → another build is running or Finder has the dmg mounted; close it.
-- **First-launch warning "Unidentified developer"** → expected; we don't sign or notarize. Right-click → Open the first time.
+- **First-launch block on Mac** → expected; we have no Apple certificate. Users approve it in System Settings → Privacy & Security → Open Anyway.
+- **"Playbook is damaged" on Mac** → the bundle's signature is broken. `scripts/sign-mac.cjs` signs it ad hoc and verifies it. Check a download with `codesign --verify --deep --strict`.
 - **electron-builder hangs on icon generation** → no app icon configured yet. Add `mac.icon: build/icon.icns` to `electron-builder.yml` once we ship one.
 
 ## Adding x64 builds later

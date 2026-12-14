@@ -19,6 +19,7 @@ asarUnpack:
 # nothing to rebuild against Electron's ABI. Leaving this on makes @electron/rebuild walk
 # pnpm's hoisted symlink farm, where it dies on ENOENT stat'ing @emnapi/runtime.
 npmRebuild: false
+afterPack: scripts/sign-mac.cjs
 mac:
   category: public.app-category.video
   icon: build/icon.icns
