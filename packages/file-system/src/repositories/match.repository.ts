@@ -58,17 +58,11 @@ export const matchRepository = {
 
   async create(platform: string, opponentSlug: string, record: MatchRecord): Promise<void> {
     await mkdir(paths.matchDir(platform, opponentSlug, record.slug), { recursive: true });
-    await atomicWriteJson(
-      paths.matchMetaFile(platform, opponentSlug, record.slug),
-      record
-    );
+    await atomicWriteJson(paths.matchMetaFile(platform, opponentSlug, record.slug), record);
   },
 
   async update(platform: string, opponentSlug: string, record: MatchRecord): Promise<void> {
-    await atomicWriteJson(
-      paths.matchMetaFile(platform, opponentSlug, record.slug),
-      record
-    );
+    await atomicWriteJson(paths.matchMetaFile(platform, opponentSlug, record.slug), record);
   },
 
   async remove(platform: string, opponentSlug: string, matchId: string): Promise<void> {

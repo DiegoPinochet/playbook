@@ -10,6 +10,7 @@ export * from "./annotations/annotation.entity";
 export * from "./analysis/analysis-job.entity";
 export * from "./analysis/job-files";
 export * from "./analysis/answers";
+export * from "./suggestions/suggestion.entity";
 export * from "./settings/settings.entity";
 export * from "./team/team.entity";
 export * from "./sports/sport.entity";

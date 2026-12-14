@@ -41,6 +41,26 @@ export const annotationThumbnail = (
 export const playersFile = (platform: string, opponentSlug: string, matchSlug: string) =>
   join(matchDir(platform, opponentSlug, matchSlug), "players.json");
 
+export const suggestionsDir = (platform: string, opponentSlug: string, matchSlug: string) =>
+  join(matchDir(platform, opponentSlug, matchSlug), "suggestions");
+
+export const suggestionFile = (
+  platform: string,
+  opponentSlug: string,
+  matchSlug: string,
+  suggestionId: string
+) => join(suggestionsDir(platform, opponentSlug, matchSlug), `${suggestionId}.json`);
+
+export const analysisDir = (platform: string, opponentSlug: string, matchSlug: string) =>
+  join(matchDir(platform, opponentSlug, matchSlug), "analysis");
+
+export const analysisJobDir = (
+  platform: string,
+  opponentSlug: string,
+  matchSlug: string,
+  jobId: string
+) => join(analysisDir(platform, opponentSlug, matchSlug), jobId);
+
 export const platformConfigFile = (platform: string) => join(platform, "platform.json");
 
 export const globalTagsFile = (platform: string) => join(platform, "tags.json");

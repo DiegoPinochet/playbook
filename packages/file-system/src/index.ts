@@ -8,6 +8,8 @@ export { tagRepository } from "./repositories/tag.repository";
 export { tagGuideRepository } from "./repositories/tag-guide.repository";
 export { teamRepository } from "./repositories/team.repository";
 export { playerRepository } from "./repositories/player.repository";
+export { suggestionRepository } from "./repositories/suggestion.repository";
+export { analysisRepository } from "./repositories/analysis.repository";
 export { annotationRepository } from "./repositories/annotation.repository";
 export { settingsRepository } from "./repositories/settings.repository";
 export { platformRepository } from "./repositories/platform.repository";

@@ -6,6 +6,7 @@ export * from "./opponents/use-cases/update-opponent.use-case";
 export * from "./opponents/use-cases/delete-opponent.use-case";
 
 export * from "./matches/match.entity";
+export * from "./matches/match-context";
 export * from "./matches/use-cases/create-match.use-case";
 export * from "./matches/use-cases/list-matches.use-case";
 export * from "./matches/use-cases/get-match.use-case";
@@ -45,6 +46,13 @@ export * from "./annotations/use-cases/delete-annotation.use-case";
 export * from "./analysis/analysis-job.entity";
 export * from "./analysis/job-files";
 export * from "./analysis/answers";
+export * from "./analysis/use-cases/start-analysis.use-case";
+export * from "./analysis/use-cases/manage-analysis.use-case";
+export * from "./analysis/use-cases/sync-analysis.use-case";
+
+export * from "./suggestions/suggestion.entity";
+export * from "./suggestions/use-cases/list-suggestions.use-case";
+export * from "./suggestions/use-cases/review-suggestion.use-case";
 
 export * from "./settings/settings.entity";
 export * from "./settings/use-cases/get-settings.use-case";
